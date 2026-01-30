@@ -35,7 +35,7 @@ public class SecurityConfig {
         http.csrf().disable()
                 .authorizeRequests()
                 .antMatchers("/").authenticated()
-                .antMatchers("/manage/**").authenticated()
+//                .antMatchers("/manage/**").authenticated()
                 .antMatchers("/station/**").authenticated()
                 .antMatchers("/stat/**").authenticated()
                 .anyRequest().permitAll()

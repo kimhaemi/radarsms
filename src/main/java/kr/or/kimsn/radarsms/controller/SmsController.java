@@ -1,14 +1,18 @@
 package kr.or.kimsn.radarsms.controller;
 
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import java.util.Set;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import kr.or.kimsn.radarsms.dto.SmsSendNuri2Dto;
+import lombok.ToString.Include;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -197,6 +201,127 @@ public class SmsController {
         model.addAttribute("appErrorCodeList", appErrorCodeList);
 
         return "views/manage/sms/sms_send_result";
+    }
+
+    // 문자 발송 nuri2
+    @GetMapping("/manage/sms_send_nuri2")
+    public String sms_send_nuri2(@CookieValue(name = "userId", required = false) String userId, ModelMap model) {
+
+        if (userId == null) {
+            return "views/login";
+        }
+
+        Map<String, Object> map = new HashMap<>();
+
+        List<MenuDto> menuList = menuService.getMenuList();
+        List<StationDto> stationList = menuService.getStationList();
+        map.put("menuList", menuList);
+        map.put("stationList", stationList);
+
+        model.addAttribute("list", map);
+
+        Date today = new Date();
+        SimpleDateFormat date = new SimpleDateFormat("yyyy.MM.dd");
+        SimpleDateFormat time = new SimpleDateFormat("HH:mm");
+
+        model.addAttribute("nowDate", date.format(today));
+        model.addAttribute("nowTime", time.format(today));
+
+        // 문자 수신 그룹
+        List<SmsTargetGroupDto> groups = manageGetService.getSmsTargetGroupList();
+        model.addAttribute("groups", groups);
+
+        // 문자 수신 그룹 멤버
+        List<SmsTargetGroupMemberDto> memberList = manageGetService.getSmsTargetGroupMemberList();
+        model.addAttribute("memberList", memberList);
+
+        // 템플릿 코드정보
+        List<AppTemplateCodeDto> tempCodeList = manageGetService.getAppTemplateCodeDtoList();
+        model.addAttribute("tempCodeList", tempCodeList);
+
+        return "views/manage/sms/sms_send_nuri2";
+    }
+
+    // 문자 발송 내역 nuri2
+    @RequestMapping(value = "/manage/sms_send_result_nuri2", method = { RequestMethod.GET, RequestMethod.POST })
+    public String sms_send_result_nuri2(@CookieValue(name = "userId", required = false) String userId,
+        ModelMap model, HttpServletRequest request, HttpServletResponse response, Pageable pageable) {
+
+        if (userId == null) {
+            return "views/login";
+        }
+
+        Map<String, Object> map = new HashMap<>();
+
+        List<MenuDto> menuList = menuService.getMenuList();
+        List<StationDto> stationList = menuService.getStationList();
+        map.put("menuList", menuList);
+        map.put("stationList", stationList);
+
+        model.addAttribute("list", map);
+
+        int page = (pageable.getPageNumber() == 0) ? 0 : pageable.getPageNumber();
+        log.info("pageable.getPageNumber() :::: " + pageable.getPageNumber());
+        log.info("page :::: " + page);
+        // pageable = PageRequest.of(page, 10, Sort.by(Sort.Direction.DESC, "MSG_SEQ"));
+        pageable = PageRequest.of(page, 15, Sort.by(Sort.Direction.DESC, "MSG_KEY"));
+
+        System.out.println("pageable ::::: " + pageable);
+
+        // 오늘 날짜
+        Date now = new Date();
+        Date dateStart = null;
+        Date dateClose = null;
+
+        // parameter
+        String sDt = request.getParameter("sDt");
+        sDt = sDt == null ? DateUtil.formatDate("yyyyMM", now) : sDt;
+        model.addAttribute("sDt", sDt);
+        log.info("sDt :::: " + sDt);
+        String smsSUC = null;
+        String smsFail = null;
+
+        String smsResult = request.getParameter("smsResult");
+        model.addAttribute("smsResult", smsResult);
+        System.out.println("smsResult ::: " + smsResult);
+
+        String termStart = sDt != null ? sDt + "01000000" : DateUtil.formatDate("yyyyMM", now) + "01000000";
+        String termClose = sDt != null ? sDt + "31235959" : DateUtil.formatDate("yyyyMM", now) + "31235959";
+
+        log.info("termStart :::: " + termStart);
+        log.info("termClose :::: " + termClose);
+
+        dateStart = DateUtil.stringToDate("yyyyMMddHHmmss", termStart);
+        dateClose = DateUtil.stringToDate("yyyyMMddHHmmss", termClose);
+
+        if (dateStart == null) {
+            // dateStart = DateUtils.addDays(now, -1);
+            // dateStart = now;
+            dateStart = DateUtil.stringToDate(DateUtil.formatDate("yyyyMM", now) + "01000000");
+        }
+        if (dateClose == null) {
+            // dateClose = now;
+            dateClose = DateUtil.stringToDate(DateUtil.formatDate("yyyyMM", now) + "31235959");
+        }
+
+        log.info("dateClose ::; " + dateClose);
+        // String searchDate = DateUtil.formatDate("yyyy'년 'MM'월 'dd'일'", dateClose);
+        String searchDate = DateUtil.formatDate("yyyy'년 'MM'월'", dateStart);
+        System.out.println("searchDate ::::: " + searchDate);
+        model.addAttribute("monthpick", searchDate);
+
+        // String yearMonth = DateUtil.formatDate("yyyyMM", sDt);
+        // System.out.println("yearMonth ::::: " + yearMonth);
+
+        // 문자 발송 내역
+        Page<SmsSendNuri2Dto> smsRsultList = smsService.getSmsSendNuri2List(pageable, Integer.parseInt(sDt), termStart, termClose, smsResult, smsSUC, smsFail);
+        System.out.println("smsRsultList: " + smsRsultList);
+        model.addAttribute("smsRsultList", smsRsultList);
+
+        List<AppErrorCodeDto> appErrorCodeList = smsService.getAppErrorCode();
+        model.addAttribute("appErrorCodeList", appErrorCodeList);
+
+        return "views/manage/sms/sms_send_result_nuri2";
     }
 
     // 문자 발송 기능 ON/OFF 설정

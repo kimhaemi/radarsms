@@ -164,6 +164,22 @@ public class PostController {
         // return ApiResult.success("");
     }
 
+    // 문자 발송 저장 nuri2
+    @PostMapping("/manage/sms_send_nuri2_save")
+    public ApiResult<String> smsSendNuri2Save(@CookieValue(name = "userId", required = false) String userId,
+        @RequestBody List<Map<String, Object>> dto) {
+
+        String SmsSendDto = smsService.smsSendNuri2Save(dto);
+
+        if (SmsSendDto.equals("")) {
+            return ApiResult.success(SmsSendDto);
+        } else {
+            return ApiResult.error(SmsSendDto, null, null);
+        }
+
+        // return ApiResult.success("");
+    }
+
     // 템플릿 등록
     @PostMapping("/manage/sms_temp_add")
     public ApiResult<Integer> setAppTemplateCodeAdd(@CookieValue(name = "userId", required = false) String userId,

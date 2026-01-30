@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import kr.or.kimsn.radarsms.dto.MenuDto;
@@ -28,7 +29,7 @@ public class MenuService {
 
     // 메뉴조회
     public List<MenuDto> getMenuList() {
-        return menuRepository.findAll();
+        return menuRepository.findAll(Sort.by("order"));
     }
 
     // 지점조회

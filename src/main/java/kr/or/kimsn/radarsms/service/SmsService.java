@@ -5,6 +5,8 @@ import java.util.Map;
 
 import javax.transaction.Transactional;
 
+import kr.or.kimsn.radarsms.dto.SmsSendNuri2Dto;
+import kr.or.kimsn.radarsms.repository.SmsSendNuri2Repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,8 +29,8 @@ public class SmsService {
 
     private final SmsSendOnOffRepository smsSendOnOffRepository;
     private final SmsSendRepository smsSendRepository;
+    private final SmsSendNuri2Repository smsSendNuri2Repository;
     private final AppTemplateCodeRepository appTemplateCodeRepository;
-
     private final AppErrorCodeRepository appErrorCodeRepository;
 
     // 문자 발송 내역 totalcount
@@ -125,6 +127,55 @@ public class SmsService {
         return result;
     }
 
+    // 문자 발송 nuri2
+    public String smsSendNuri2Save(List<Map<String, Object>> dto) {
+        log.info("dto :::::: " + dto);
+        String result = "";
+
+        // app content sequence
+        Long nextval = smsSendNuri2Repository.getMsgNextval();
+        log.info("nextval ::::: " + nextval);
+
+        String smsText = dto.get(0).get("sms_txt").toString();
+
+        // 카카오톡 발송(내용)
+        Integer sms = smsSendRepository.gaonAppSendContentsSave(nextval, smsText);
+        log.info("카카오톡 발송(내용) insert : " + sms);
+
+        try {
+            for (Map<String, Object> smsDto : dto) {
+                log.info("smsDto::::: " + smsDto);
+                String call_from = "027337365";
+                String call_to = smsDto.get("call_to").toString().replaceAll("-", "");
+                String req_date = smsDto.get("req_date").toString().replace(".", "").replace(":", "");
+                String templateCode = smsDto.get("templateCode").toString();
+
+                // 카카오톡 발송(전화번호)
+                Integer smstel = smsSendRepository.gaonAppSendDataSave(nextval, req_date, call_to, call_from,
+                    templateCode);
+                log.info("카카오톡 발송(전화번호) insert : " + smstel);
+            }
+
+            // for(SmsSendDto dto : smsSendDto){
+            // dto.setCall_from("027337365");
+            // dto.setCall_to(dto.getCall_to().replaceAll("-", ""));
+            // dto.setReq_date(dto.getReq_date().replace(".", "").replace(":", "")+"00");
+
+            // // 문자발송
+            // // smsSendRepository.nuriSmsSendSave(dto.getReq_date(), dto.getCall_to(),
+            // dto.getCall_from(), dto.getSms_txt(), dto.getMsg_type());
+
+            // //카카오톡 발송(전화번호)
+            // smsSendRepository.gaonAppSendDataSave(Long.parseLong(appContentNextval),
+            // dto.getReq_date(), dto.getCall_to(), dto.getCall_from(), templateCode);
+            // }
+        } catch (Exception e) {
+            result = "sms insert error : " + e;
+            log.info("insert error : " + e);
+        }
+        return result;
+    }
+
     // template 등록
     @Transactional
     public Integer setAppTemplateCodeAdd(AppTemplateCodeDto dto) {
@@ -178,6 +229,16 @@ public class SmsService {
             return -1;
         }
         return result;
+    }
+
+    public Page<SmsSendNuri2Dto> getSmsSendNuri2List(Pageable pageable, Integer yearMonth, String startDate, String endDate, String smsResult,
+        String smsSUC, String smsFail) {
+
+        System.out.println("nuri2 startDate: " + startDate);
+        System.out.println("nuri2 endDate: " + endDate);
+        System.out.println("nuri2 smsResult: " + smsResult);
+
+        return smsSendNuri2Repository.getSmsSendNuri2List(pageable, startDate, endDate, smsResult);
     }
 
 }
