@@ -165,7 +165,7 @@ public class PostController {
     }
 
     // 문자 발송 저장 nuri2
-    @PostMapping("/manage/sms_send_nuri2_save")
+    @PostMapping("/manage/sms_send_save_nuri2")
     public ApiResult<String> smsSendNuri2Save(@CookieValue(name = "userId", required = false) String userId,
         @RequestBody List<Map<String, Object>> dto) {
 

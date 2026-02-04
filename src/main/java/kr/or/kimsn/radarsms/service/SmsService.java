@@ -7,6 +7,7 @@ import javax.transaction.Transactional;
 
 import kr.or.kimsn.radarsms.dto.SmsSendNuri2Dto;
 import kr.or.kimsn.radarsms.repository.SmsSendNuri2Repository;
+import org.json.simple.JSONObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -129,50 +130,45 @@ public class SmsService {
 
     // 문자 발송 nuri2
     public String smsSendNuri2Save(List<Map<String, Object>> dto) {
-        log.info("dto :::::: " + dto);
         String result = "";
 
-        // app content sequence
-        Long nextval = smsSendNuri2Repository.getMsgNextval();
-        log.info("nextval ::::: " + nextval);
-
         String smsText = dto.get(0).get("sms_txt").toString();
+        // json data
+        JSONObject jsonObject = new JSONObject();
+//        jsonObject.put("text", smsText.replaceAll("\n", "\\\\n"));
+        jsonObject.put("text", smsText);
 
-        // 카카오톡 발송(내용)
-        Integer sms = smsSendRepository.gaonAppSendContentsSave(nextval, smsText);
-        log.info("카카오톡 발송(내용) insert : " + sms);
+        //json to string
+        String jsonToString = "";
+        jsonToString = jsonObject.toJSONString().replaceAll("\"", "\\\"");
+
+        log.info("jsonToString smsText: " + jsonToString);
 
         try {
+            int count = 0;
+            // 카카오톡 발송
             for (Map<String, Object> smsDto : dto) {
-                log.info("smsDto::::: " + smsDto);
+                count++;
                 String call_from = "027337365";
                 String call_to = smsDto.get("call_to").toString().replaceAll("-", "");
-                String req_date = smsDto.get("req_date").toString().replace(".", "").replace(":", "");
+                String res_date = smsDto.get("req_date").toString().replace(".", "").replace(":", "")+"00";
                 String templateCode = smsDto.get("templateCode").toString();
 
+                log.info("call_from: " + call_from);
+                log.info("call_to: " + call_to);
+                log.info("res_date: " + res_date);
+                log.info("templateCode: " + templateCode);
+
                 // 카카오톡 발송(전화번호)
-                Integer smstel = smsSendRepository.gaonAppSendDataSave(nextval, req_date, call_to, call_from,
-                    templateCode);
-                log.info("카카오톡 발송(전화번호) insert : " + smstel);
+                Integer sendResult = smsSendNuri2Repository.nuri2SendContentsSave(res_date, call_to, call_from, templateCode, jsonToString);
+                log.info("[카카오톡 발송 insert: " + count + "] " + sendResult);
+                log.info("========================================================================");
             }
-
-            // for(SmsSendDto dto : smsSendDto){
-            // dto.setCall_from("027337365");
-            // dto.setCall_to(dto.getCall_to().replaceAll("-", ""));
-            // dto.setReq_date(dto.getReq_date().replace(".", "").replace(":", "")+"00");
-
-            // // 문자발송
-            // // smsSendRepository.nuriSmsSendSave(dto.getReq_date(), dto.getCall_to(),
-            // dto.getCall_from(), dto.getSms_txt(), dto.getMsg_type());
-
-            // //카카오톡 발송(전화번호)
-            // smsSendRepository.gaonAppSendDataSave(Long.parseLong(appContentNextval),
-            // dto.getReq_date(), dto.getCall_to(), dto.getCall_from(), templateCode);
-            // }
         } catch (Exception e) {
             result = "sms insert error : " + e;
             log.info("insert error : " + e);
         }
+
         return result;
     }
 
@@ -231,14 +227,13 @@ public class SmsService {
         return result;
     }
 
-    public Page<SmsSendNuri2Dto> getSmsSendNuri2List(Pageable pageable, Integer yearMonth, String startDate, String endDate, String smsResult,
-        String smsSUC, String smsFail) {
+    public Page<SmsSendNuri2Dto> getSmsSendNuri2List(Pageable pageable, Integer yearMonth, String startDate, String endDate, String smsResult) {
 
-        System.out.println("nuri2 startDate: " + startDate);
-        System.out.println("nuri2 endDate: " + endDate);
-        System.out.println("nuri2 smsResult: " + smsResult);
+        log.info("nuri2 startDate: " + startDate);
+        log.info("nuri2 endDate: " + endDate);
+        log.info("nuri2 smsResult: " + smsResult);
 
-        return smsSendNuri2Repository.getSmsSendNuri2List(pageable, startDate, endDate, smsResult);
+        return smsSendNuri2Repository.getSmsSendNuri2List(pageable, startDate, smsResult);
     }
 
 }

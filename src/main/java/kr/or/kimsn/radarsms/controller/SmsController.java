@@ -314,7 +314,7 @@ public class SmsController {
         // System.out.println("yearMonth ::::: " + yearMonth);
 
         // 문자 발송 내역
-        Page<SmsSendNuri2Dto> smsRsultList = smsService.getSmsSendNuri2List(pageable, Integer.parseInt(sDt), termStart, termClose, smsResult, smsSUC, smsFail);
+        Page<SmsSendNuri2Dto> smsRsultList = smsService.getSmsSendNuri2List(pageable, Integer.parseInt(sDt), termStart, termClose, smsResult);
         System.out.println("smsRsultList: " + smsRsultList);
         model.addAttribute("smsRsultList", smsRsultList);
 

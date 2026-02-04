@@ -1,21 +1,13 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/default_layout}"
-      th:with="metaTitle='문자 발송 내역'">
+      th:with="metaTitle='문자 발송 내역 Nuri2'">
 
 	<th:block layout:fragment="content">
         <script th:inline="javascript">
             /* <![CDATA[ */
-                var totalCnt = /*[[${totalCnt}]]*/
-                console.log("totalCnt", totalCnt);
                 var smsRsultList = /*[[${smsRsultList}]]*/
                 console.log("smsRsultList", smsRsultList);
-                var appErrorCodeList = /*[[${appErrorCodeList}]]*/
-                console.log("appErrorCodeList", appErrorCodeList);
-                // var monthpick = /*[[${monthpick}]]*/
-                // console.log("monthpick", monthpick);
-                
-                
             /* ]]> */
         </script>
         
@@ -83,11 +75,11 @@
             <thead>
             <tr>
                 <th class="left">
-                    관리 &gt; 문자 발송 내역 
+                    관리 &gt; 문자 발송 내역 Nuri2
                 </th>
                 <th class="right">
                     <button class="btn ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only"
-                     onclick="location.href='/manage/sms_send'">문자 보내기</button>
+                     onclick="location.href='/manage/sms_send_nuri2'">문자 보내기</button>
                 </th>
             </tr>
             </thead>
@@ -111,6 +103,7 @@
                             <option value="" th:selected="${smsResult == null || smsResult == '' ? true : false}">전체</option>
                             <option value="1" th:selected="${smsResult == '1' ? true : false}">성공</option>
                             <option value="0" th:selected="${smsResult == '0' ? true : false}">실패</option>
+                            <option value="9" th:selected="${smsResult == '9' ? true : false}">대기</option>
                         </select>
                         <input type="text" id="month" th:value="${monthpick}" readonly />
                     </th>
@@ -123,18 +116,26 @@
         </form>
         
         <!-- <table class="mainTbl settingSeries" summary="" id="smsSendTab"> -->
-        <table class="table subTbl table-hover" summary="">
-            <caption class="hidden">문자 발송 내역</caption>
+        <table class="table subTbl table-hover">
+            <caption class="hidden">문자 발송 내역 Nuri2</caption>
+            <colgroup>
+              <col style="width:50px;"/>
+              <col style="width:80px;"/>
+              <col style="width:80px;"/>
+              <col style="width:80px;"/>
+              <col style="width:120px;"/>
+              <col style="width:350px;"/>
+            </colgroup>
             <thead class="subThead">
                 <tr>
-                    <th width="50">순번</th>
-                    <th width="80">발송 타입</th>
+                    <th>순번</th>
+                    <th>발송 타입</th>
                     <!-- <th width="80">문자 종류</th> -->
-                    <th width="80">발송 번호</th>
-                    <th width="80">발송 상태</th>
-                    <th width="120">발신 요청 시각</th>
+                    <th>발송 번호</th>
+                    <th>발송 상태</th>
+                    <th>발신 요청 시각</th>
 <!--                    <th width="120">수신 전화번호</th>-->
-                    <th width="350">발신 메시지</th>
+                    <th>발신 메시지</th>
                 </tr>
             </thead>
             <tbody class="table-group-divider">
@@ -143,7 +144,7 @@
                         <!-- <span th:text="${smsListStat.index+1}">
                             ${전체 게시글 수 - (현재 페이지-1) * 페이지 당 보여지는 게시물 수 - smsListStat.index}
                         </span> -->
-                        <span th:text="${smsRsultList.totalElements - (smsRsultList.number) * 15 - smsListStat.index}"></span>
+<!--                        <span th:text="${smsRsultList.totalElements - (smsRsultList.number) * 15 - smsListStat.index}"></span>-->
                     </td>
                     <td><span th:text="${smsData.RSLT_TYPE_NAME}"></span></td>
                     <td><span th:text="${smsData.PHONE}"></span></td>

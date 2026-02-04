@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/default_layout}"
-      th:with="metaTitle='문자 발송'">
+      th:with="metaTitle='문자 발송 NURI2'">
 
 	<th:block layout:fragment="content">
         <style type="text/css">
@@ -235,11 +235,16 @@
                     $("#smsMsg").focus();
                     return false;
                 }
-                if(getByteB($("#smsMsg").val()) > 50){
-                    // alert("50Byte가 넘어 장문 메시지로 전환합니다.");
-                    // $("#smsMsg").focus();
-                    // return false;
+                if (getByteB($("#smsMsg").val()) > 1000) {
+                    alert("1000자 이내만 가능합니다.");
+                    $("#smsMsg").focus();
+                    return false;
                 }
+                // if(getByteB($("#smsMsg").val()) > 50){
+                //     alert("50Byte가 넘어 장문 메시지로 전환합니다.");
+                //     $("#smsMsg").focus();
+                //     return false;
+                // }
 
                 let arr = new Array();
                 let groupsMembers = $("#check_groups_member").prop("checked");
@@ -290,7 +295,7 @@
                 console.log(arr);
                 if(arr.length > 0){
                     if(confirm("전송 하겠습니까?")){
-                        let result = fnCall('post', '/manage/sms_send_save', JSON.stringify(arr));
+                        let result = fnCall('post', '/manage/sms_send_save_nuri2', JSON.stringify(arr));
                         
                         console.log("result :: "+ result.status);
                         if(result.status == "success"){
@@ -309,11 +314,40 @@
 
             //초기화
             function fnReset(){
-                location.href="/manage/sms_send";
+                location.href="/manage/sms_send_nuri2";
             }
 
             function fnGoList(){
-                location.href="/manage/sms_send_result";
+                location.href="/manage/sms_send_result_nuri2";
+            }
+
+            //textarea 바이트 수 체크하는 함수
+            function fn_checkByte(obj){
+                const maxByte = 1000; //최대 1000바이트
+                const text_val = obj.value; //입력한 문자
+                const text_len = text_val.length; //입력한 문자수
+
+                let totalByte=0;
+                for(let i=0; i<text_len; i++){
+                    const each_char = text_val.charAt(i);
+                    const uni_char = escape(each_char); //유니코드 형식으로 변환
+                    if(uni_char.length>4){
+                        // 한글 : 2Byte
+                        totalByte += 2;
+                    }else{
+                        // 영문,숫자,특수문자 : 1Byte
+                        totalByte += 1;
+                    }
+                }
+
+                if(totalByte>maxByte){
+                    alert('최대 100Byte까지만 입력가능합니다.');
+                    document.getElementById("byteInfo").innerText = totalByte;
+                    document.getElementById("byteInfo").style.color = "red";
+                }else{
+                    document.getElementById("byteInfo").innerText = totalByte;
+                    document.getElementById("byteInfo").style.color = "green";
+                }
             }
             
         </script>
@@ -322,7 +356,7 @@
             <thead>
             <tr>
                 <th class="left">
-                    관리 &gt; 문자 발송 (Nuri2)
+                    관리 &gt; 문자 발송 NURI2
                 </th>
                 <th class="right">
                 </th>
@@ -332,7 +366,7 @@
         
         <!-- <form action="manage/sms_send" name="smsSend" id="smsSend" method="post" target="_self"> -->
             <table class="table subTbl table-hover" summary="">
-            <caption class="hidden">문자 발송</caption>
+            <caption class="hidden">문자 발송 NURI2</caption>
             <colgroup>
                 <col style="width:200px;">
                 <col>
@@ -387,7 +421,10 @@
                 <tr>
                     <th class="subThead">문자 내용<i class="fa fa-asterisk required_ico"></i></th>
                     <td>
-                        <textarea class="msgPtn" id="smsMsg" name="smsMsg"></textarea>
+                        <textarea class="msgPtn" id="smsMsg" name="smsMsg" maxlength="1000" onKeyUp="javascript:fn_checkByte(this,'1000')"></textarea>
+                        <div style="text-align: right;">
+                            <span id="byteInfo">0</span> / 1000 byte
+                        </div>
                     </td>
                 </tr>
                 <tr>
@@ -410,7 +447,7 @@
                     <td colspan="2" style="text-align:center;">
                         <input type="submit" class="btn login_btn" style="border-color: #8CC7F7;  background: #C4E4F1;" value="전 송" onclick="fnSubmit();">
                         <input type="reset" class="btn login_btn" value="다시 입력" onclick="fnReset()">
-                        <input type="button" class="btn login_btn" value="문자 발송 내역 (Nuri2)" onclick="fnGoList();return false;">
+                        <input type="button" class="btn login_btn" value="문자 발송 내역 Nuri2" onclick="fnGoList();return false;">
                     </td>
                 </tr>
             </tbody>
